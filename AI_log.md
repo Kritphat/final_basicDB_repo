@@ -13,7 +13,7 @@ Our decisions, which the AI did not make for us:
 - **`booking` has no currency column.** The currency comes from the hostel's country, so it is stored once.
 - **A 10-minute outage is acceptable**, with a backup target of about 5 minutes of data loss.
 
-In each entry, "we" means our decision or review, and "the AI" means what the AI wrote or found. Entries 2 to 6 come from one Claude Code session on 17 Dec 2026. Prompts that were written in Thai are translated.
+In each entry, "we" means our decision or review, and "the AI" means what the AI wrote or found. Entries 2 to 6 come from one Claude Code session on 17 Dec 2026. Prompts are shown in English.
 
 ---
 
@@ -60,7 +60,7 @@ ALTER TABLE booking ADD COLUMN currency_code char(3) NOT NULL
 
 **Our design thinking:** the seed must follow the rules of our design, not just fill tables. Prices change by season and day of week. A guest can pay in any of the four currencies. A payment is converted at the rate of its own day, so `exchange_rate` needs a row for every payment date. Stays on one bed must follow each other without overlap, because that is exactly what our `EXCLUDE` rule protects. We also set the size ourselves: 20 hostels x 10 rooms x 12 beds = 2,400 beds (we had corrected an earlier 2,000).
 
-**Prompt (translated from Thai):**
+**Prompt:**
 > Yes, do seed.sql, queries.sql and the concurrency test first.
 
 **What was wrong:** two of our own rules do not fit together. The size says 12 beds in every room. But our design says a private room has **one** bed row for the whole room. The AI wrote the seed with 8 dorms (12 beds each) and 2 private rooms (1 bed row each) per hostel. That is 98 beds per hostel and **1,960 beds**, not 2,400. The AI marked this with `[TO CONFIRM]` in `seed.sql` instead of hiding it. The mistake is in our assumptions, not in the code.
@@ -108,7 +108,7 @@ ALTER TABLE booking ADD COLUMN currency_code char(3) NOT NULL
 
 **Our design thinking:** the documents must describe the database we really built. We asked for a review of the Doc against `CLAUDE.md` and against a real Postgres. Our payment design stays as decided: store the converted amounts so that reports use a plain `SUM`. What had to change was how we described it.
 
-**Prompt (translated from Thai):**
+**Prompt:**
 > Read CLAUDE.md, then try checking the document.
 
 **What was wrong:** the D2 notes said the converted amounts are stored as generated columns so "they can never be wrong". The AI ran the `schema.sql` from the Doc on Postgres 17 and tried a payment with `rate_to_usd` = 0.5 while `exchange_rate` said 0.028 for that day. **The database accepted it.** The foreign key only checks `(currency_code, rate_date)`, not the rate value, so a generated column is only as right as the rates saved with the payment. The AI also found the typo `stay date range` in the DBML (it must be `daterange`) and a leftover `-- Edit test by ChatGPT.` line in `schema.sql`.
