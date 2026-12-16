@@ -1,0 +1,33 @@
+# docker-compose.yml: the NomadStay fake database in Docker (Mac, Linux and Windows)
+#
+#   docker compose up -d          make the server and load schema.sql, seed.sql, indexes.sql
+#   docker compose down           stop it (the data is kept)
+#   docker compose down -v        stop it and delete the data (the next "up" loads it again)
+#
+# Connect with: host localhost, port 5433, database nomadstay, user postgres, no password.
+# To use another port:  NOMAD_PORT=5434 docker compose up -d
+#
+# The files in /docker-entrypoint-initdb.d run once, in name order, the first time the
+# server starts with an empty data volume. The first start takes about 15 seconds.
+# Watch it with: docker compose logs -f   (the server is ready when you see
+# "database system is ready to accept connections" for the second time).
+# Port is bound to 127.0.0.1, so only this computer can connect. All data is made up.
+
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: nomadstay_db
+    environment:
+      POSTGRES_DB: nomadstay
+      POSTGRES_USER: postgres
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "127.0.0.1:${NOMAD_PORT:-5433}:5432"
+    volumes:
+      - nomadstay_data:/var/lib/postgresql/data
+      - ./schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./seed.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
+      - ./indexes.sql:/docker-entrypoint-initdb.d/03_indexes.sql:ro
+
+volumes:
+  nomadstay_data:

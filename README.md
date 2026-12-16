@@ -14,7 +14,49 @@ Critical write: no bed is booked twice for overlapping nights (a `daterange` col
 | D6 AI log | `AI_log.md` (6 entries. Entries 2 to 6 come from the Claude Code session of 17 Dec. The team should read Entry 1's update note and add its own entries for ADR-001, ADR-002 and the payment design) |
 | D7 Slides | not in this folder yet |
 
-## How to run (Postgres 14 or newer, tested on 17)
+## Quick start: the fake database on your own computer, and DBeaver
+
+All data is made up. Pick ONE of the two ways. Both give the same database: 118,547 bookings, 100,320 payments, 40,000 guests.
+Both make a new server on **port 5433** that only your computer can reach, with **no password**. They do not touch other Postgres servers you have.
+
+**Way 1: setup script (Mac or Linux, needs Postgres 14 or newer, tested on 17)**
+
+```bash
+# Mac:    brew install postgresql@17        Ubuntu: sudo apt install postgresql postgresql-contrib
+./setup_local_db.sh            # makes the server and loads schema.sql, seed.sql, indexes.sql (about 20 seconds)
+./setup_local_db.sh dbeaver    # optional: saves the connection in DBeaver for you
+```
+
+Other commands: `status`, `start` (needed after you restart your computer), `stop`, `reset` (loads the database again).
+Port 5433 busy? Use another: `NOMAD_PORT=5434 ./setup_local_db.sh`.
+
+**Way 2: Docker (Mac, Linux and Windows)**
+
+```bash
+docker compose up -d           # first start takes about 15 seconds
+docker compose down            # stop (data is kept)      docker compose down -v   # stop and delete the data
+```
+
+**Connect DBeaver by hand** (if you did not use `./setup_local_db.sh dbeaver`):
+1. Database > New Database Connection > PostgreSQL > Next.
+2. Host `localhost`, Port `5433`, Database `nomadstay`, Username `postgres`, leave Password empty.
+3. Click Test Connection. If DBeaver asks to download the PostgreSQL driver, click Download. Then Finish.
+4. Open it in the Database Navigator: nomadstay > Schemas > public > Tables.
+
+**Run the project files on this database** (the data is already loaded, so skip `schema.sql` and `seed.sql`):
+
+```bash
+export PGHOST=localhost PGPORT=5433 PGUSER=postgres PGDATABASE=nomadstay
+psql -f queries.sql
+psql -f explain.sql
+./concurrency_test.sh
+```
+
+`queries.sql`, `explain.sql` and `concurrency_test.sh` use psql commands (`\echo`, `\o`), so run them with `psql`, not as a script in DBeaver. In DBeaver, open a SQL editor (Ctrl+] or Cmd+]) and paste one query from `queries.sql` at a time, for example Q1, and press Ctrl+Enter or Cmd+Enter.
+
+## How to run from an empty database (Postgres 14 or newer, tested on 17)
+
+Use this if you have your own Postgres server and want to load the files yourself.
 
 ```bash
 createdb nomadstay
