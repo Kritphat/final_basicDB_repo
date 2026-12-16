@@ -1,0 +1,199 @@
+
+=== Q1. Free beds in hostel 1 for 10 to 14 July 2026 (nights 10, 11, 12, 13) ===
+ room_number | room_type | label | bed_id 
+-------------+-----------+-------+--------
+ R01         | dorm      | B04   |    481
+ R01         | dorm      | B07   |    961
+ R02         | dorm      | B12   |   1781
+ R03         | dorm      | B02   |    201
+ R03         | dorm      | B03   |    361
+ R03         | dorm      | B08   |   1161
+ R04         | dorm      | B01   |     61
+ R04         | dorm      | B05   |    701
+ R05         | dorm      | B02   |    241
+ R05         | dorm      | B09   |   1361
+ R06         | dorm      | B01   |    101
+ R07         | dorm      | B05   |    761
+ R08         | dorm      | B03   |    461
+ R08         | dorm      | B06   |    941
+ R08         | dorm      | B08   |   1261
+(15 rows)
+
+--- Q1 check: free + taken = all beds of the hostel (second query: generate the nights) ---
+ all_beds | taken_beds | free_beds_by_check 
+----------+------------+--------------------
+       98 |         82 |                 16
+(1 row)
+
+free beds by Q1 (must equal free_beds_by_check):
+ free_beds_q1 
+--------------
+           16
+(1 row)
+
+
+=== Q2. Occupancy rate per hostel per month (2026), first 6 rows ===
+      hostel       |  month  | nights_sold | beds | occupancy_pct 
+-------------------+---------+-------------+------+---------------
+ NomadStay Bangkok | 2026-01 |        1536 |   98 |          50.6
+ NomadStay Bangkok | 2026-02 |        1376 |   98 |          50.1
+ NomadStay Bangkok | 2026-03 |        1545 |   98 |          50.9
+ NomadStay Bangkok | 2026-04 |        1579 |   98 |          53.7
+ NomadStay Bangkok | 2026-05 |        1592 |   98 |          52.4
+ NomadStay Bangkok | 2026-06 |        1540 |   98 |          52.4
+(6 rows)
+
+--- Q2 check: hostel 1, March 2026, counted night by night (second query) ---
+ nights_sold_check | occupancy_pct_check 
+-------------------+---------------------
+              1545 |                50.9
+(1 row)
+
+Q2 value for hostel 1, March 2026 (must match):
+ nights_sold_q2 | occupancy_pct_q2 
+----------------+------------------
+           1545 |             50.9
+(1 row)
+
+
+=== Q3. Revenue in USD per country ===
+  country  | payments | revenue_usd 
+-----------+----------+-------------
+ Malaysia  |    25080 |  1074346.84
+ Thailand  |    25101 |  1058196.57
+ Indonesia |    24968 |  1014977.28
+ Vietnam   |    25171 |   869554.66
+(4 rows)
+
+--- Q3 check: total must equal the sum of all payments, and a manual recompute of amount x rate ---
+ sum_all_payments_usd | recomputed_usd | recomputed_from_rate_table 
+----------------------+----------------+----------------------------
+           4017075.35 |     4017075.35 |                 4017075.35
+(1 row)
+
+
+=== Q4. Average length of stay (nights, confirmed bookings) ===
+ avg_nights | bookings 
+------------+----------
+       3.50 |   105565
+(1 row)
+
+--- Q4 check: total nights / bookings, nights counted with generate_series ---
+ avg_nights_check 
+------------------
+             3.50
+(1 row)
+
+
+=== Q5. Guests who stayed in 3 or more countries (confirmed bookings) ===
+ guest_id |  full_name  | countries 
+----------+-------------+-----------
+        2 | Guest 00002 |         4
+       19 | Guest 00019 |         4
+       27 | Guest 00027 |         4
+       43 | Guest 00043 |         4
+       89 | Guest 00089 |         4
+      119 | Guest 00119 |         4
+      126 | Guest 00126 |         4
+      144 | Guest 00144 |         4
+      150 | Guest 00150 |         4
+      152 | Guest 00152 |         4
+(10 rows)
+
+--- Q5 check: number of such guests, counted a second way (per guest, array of countries) ---
+ guests_q5 
+-----------
+     11510
+(1 row)
+
+ guests_check 
+--------------
+        11510
+(1 row)
+
+
+=== Q6. Cancellation rate by booking channel ===
+ channel | bookings | cancelled | cancel_rate_pct 
+---------+----------+-----------+-----------------
+ partner |    35677 |      6324 |            17.7
+ website |    59132 |      5950 |            10.1
+ walk-in |    23738 |       708 |             3.0
+(3 rows)
+
+--- Q6 check: the bookings add up to the table, and the overall rate ---
+ all_bookings | all_cancelled | overall_rate_pct 
+--------------+---------------+------------------
+       118547 |         12982 |             11.0
+(1 row)
+
+
+=== Q7. Most profitable room type (revenue in USD) ===
+ room_type | revenue_usd | bed_rows | revenue_usd_per_bed_row 
+-----------+-------------+----------+-------------------------
+ dorm      |  3795362.06 |     1920 |                 1976.75
+ private   |   221713.29 |       40 |                 5542.83
+(2 rows)
+
+--- Q7 check: the two room types add up to the total revenue of Q3 ---
+ total_revenue_usd 
+-------------------
+        4017075.35
+(1 row)
+
+
+=== Q8. Nights sold per day of week (0 = Sunday) ===
+ day_of_week | day_name | nights_sold 
+-------------+----------+-------------
+           0 | Sun      |       53169
+           1 | Mon      |       53107
+           2 | Tue      |       52933
+           3 | Wed      |       52551
+           4 | Thu      |       52511
+           5 | Fri      |       52557
+           6 | Sat      |       52971
+(7 rows)
+
+--- Q8 check: total nights = sum of (check-out minus check-in) ---
+ total_nights_check 
+--------------------
+             369799
+(1 row)
+
+
+=== DATA CHECKS (should all be 0 problems) ===
+overlapping confirmed bookings on one bed (must be 0):
+ overlapping_pairs 
+-------------------
+                 0
+(1 row)
+
+payments whose hostel_rate_to_usd is not the rate of the hostel currency (must be 0):
+ wrong_hostel_rate 
+-------------------
+                 0
+(1 row)
+
+payments whose rate_to_usd is not the rate in exchange_rate (must be 0):
+ wrong_paid_rate 
+-----------------
+               0
+(1 row)
+
+payments where rate_date is not the UTC day of paid_at (must be 0):
+ wrong_rate_date 
+-----------------
+               0
+(1 row)
+
+payments where amount_hostel differs from price_paid by more than 0.1 percent (must be 0):
+ unpaid_gap 
+------------
+          0
+(1 row)
+
+payments on cancelled bookings (seed makes none; refunds are not modelled):
+ payments_on_cancelled 
+-----------------------
+                     0
+(1 row)
+
