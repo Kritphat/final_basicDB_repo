@@ -23,6 +23,7 @@
 set -eu
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SQL_DIR="$HERE/sql"
 PORT="${NOMAD_PORT:-5433}"
 DATA="${NOMAD_DATA:-$HOME/pg_nomadstay_local}"
 DB="${NOMAD_DB:-nomadstay}"
@@ -79,7 +80,7 @@ db_exists() { [ "$($PSQL -d postgres -Atc "SELECT 1 FROM pg_database WHERE datna
 
 load_db() {
     for f in schema.sql seed.sql indexes.sql; do
-        [ -f "$HERE/$f" ] || fail "$f not found next to this script ($HERE)."
+        [ -f "$SQL_DIR/$f" ] || fail "$f not found in $SQL_DIR."
     done
     if db_exists; then
         if [ "$CMD" = "reset" ]; then
@@ -92,11 +93,11 @@ load_db() {
     fi
     $PSQL -d postgres -qc "CREATE DATABASE \"$DB\""
     say "Loading schema.sql ..."
-    $PSQL -d "$DB" -q -v ON_ERROR_STOP=1 -f "$HERE/schema.sql"
+    $PSQL -d "$DB" -q -v ON_ERROR_STOP=1 -f "$SQL_DIR/schema.sql"
     say "Loading seed.sql (about 10 seconds) ..."
-    $PSQL -d "$DB" -q -v ON_ERROR_STOP=1 -f "$HERE/seed.sql" >/dev/null
+    $PSQL -d "$DB" -q -v ON_ERROR_STOP=1 -f "$SQL_DIR/seed.sql" >/dev/null
     say "Loading indexes.sql ..."
-    $PSQL -d "$DB" -q -v ON_ERROR_STOP=1 -f "$HERE/indexes.sql" >/dev/null
+    $PSQL -d "$DB" -q -v ON_ERROR_STOP=1 -f "$SQL_DIR/indexes.sql" >/dev/null
     say "Rows loaded:"
     $PSQL -d "$DB" -Atc "SELECT '  booking: ' || count(*) FROM booking" \
                     -c "SELECT '  payment: ' || count(*) FROM payment" \

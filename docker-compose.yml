@@ -25,9 +25,9 @@ services:
       - "127.0.0.1:${NOMAD_PORT:-5433}:5432"
     volumes:
       - nomadstay_data:/var/lib/postgresql/data
-      - ./schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
-      - ./seed.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
-      - ./indexes.sql:/docker-entrypoint-initdb.d/03_indexes.sql:ro
+      - ./sql/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./sql/seed.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
+      - ./sql/indexes.sql:/docker-entrypoint-initdb.d/03_indexes.sql:ro
 
 volumes:
   nomadstay_data:
