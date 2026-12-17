@@ -143,6 +143,11 @@ for p in $PIDS; do wait "$p"; done
 OK=$(cat "$OUT"/w*.out | grep -c 'INSERT 0 1')
 LOST=$(cat "$OUT"/w*.out | grep -c '23P01')
 echo "   sessions that got the bed: $OK, sessions refused with 23P01: $LOST"
+# If the two numbers do not add up to 20, show what the other sessions said.
+if [ $((OK + LOST)) -ne 20 ]; then
+    echo "   WARNING: $((20 - OK - LOST)) sessions gave another answer:"
+    for f in "$OUT"/w*.out; do grep -q -e 'INSERT 0 1' -e '23P01' "$f" || sed 's/^/     /' "$f"; done
+fi
 check "exactly one session got the bed" "1" "$OK"
 check "the other 19 got error 23P01" "19" "$LOST"
 check "night of 10 August has exactly 1 booking in the table" "1" "$(nights_on 2026-08-10)"

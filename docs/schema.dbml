@@ -1,0 +1,93 @@
+// NomadStay: DBML source for dbdiagram.io (D2). Same tables as sql/schema.sql.
+// Paste this into https://dbdiagram.io/d to see the diagram (docs/schema_diagram.png shows the same tables).
+
+Table country {
+  country_id int [pk, increment]
+  name text [not null, unique]
+  currency_code char(3) [not null, note: 'THB, VND, IDR or MYR']
+}
+
+Table exchange_rate {
+  currency_code char(3) [not null]
+  rate_date date [not null]
+  rate_to_usd numeric [not null, note: 'value of 1 unit in USD, above 0']
+  indexes {
+    (currency_code, rate_date) [pk]
+  }
+}
+
+Table hostel {
+  hostel_id int [pk, increment]
+  name text [not null]
+  city text [not null]
+  country_id int [not null, ref: > country.country_id]
+}
+
+Table room {
+  room_id int [pk, increment]
+  hostel_id int [not null, ref: > hostel.hostel_id]
+  room_number text [not null]
+  room_type text [not null, note: 'dorm or private']
+  indexes {
+    (hostel_id, room_number) [unique]
+  }
+}
+
+Table bed {
+  bed_id int [pk, increment]
+  room_id int [not null, ref: > room.room_id]
+  label text [not null]
+  note: 'A private room has one bed row for the whole room'
+  indexes {
+    (room_id, label) [unique]
+  }
+}
+
+Table guest {
+  guest_id int [pk, increment]
+  full_name text [not null]
+  email text [not null, unique]
+  home_country text
+}
+
+Table channel {
+  channel_id int [pk, increment]
+  name text [not null, unique, note: 'website, partner, walk-in']
+}
+
+Table booking {
+  booking_id int [pk, increment]
+  guest_id int [not null, ref: > guest.guest_id]
+  bed_id int [not null, ref: > bed.bed_id]
+  channel_id int [not null, ref: > channel.channel_id]
+  stay daterange [not null, note: 'check-in included, check-out not included']
+  status text [not null, note: 'confirmed or cancelled']
+  price_paid numeric [not null, note: 'in the hostel currency']
+  created_at timestamptz [not null]
+  note: 'EXCLUDE USING gist (bed_id WITH =, stay WITH &&) WHERE (status <> cancelled): the same bed cannot have overlapping active stays'
+}
+
+Table price {
+  price_id int [pk, increment]
+  hostel_id int [not null, ref: > hostel.hostel_id]
+  room_type text [not null]
+  day_of_week int [not null, note: '0 = Sunday ... 6 = Saturday']
+  valid_from date [not null]
+  valid_to date [not null]
+  price_per_night numeric [not null, note: 'in the hostel currency']
+}
+
+Table payment {
+  payment_id int [pk, increment]
+  booking_id int [not null, ref: > booking.booking_id]
+  amount numeric [not null]
+  currency_code char(3) [not null]
+  rate_date date [not null]
+  rate_to_usd numeric [not null, note: 'paid currency, 1 unit in USD']
+  hostel_rate_to_usd numeric [not null, note: 'hostel currency, 1 unit in USD']
+  amount_usd numeric [note: 'generated: amount x rate_to_usd']
+  amount_hostel numeric [note: 'generated: amount x rate_to_usd / hostel_rate_to_usd']
+  paid_at timestamptz [not null]
+}
+
+Ref: payment.(currency_code, rate_date) > exchange_rate.(currency_code, rate_date)

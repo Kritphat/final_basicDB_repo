@@ -31,16 +31,18 @@ final_basicDB_repo/
 ├── data/                        the fake data as CSV files, one per table (see data/README.md)
 │
 └── docs/
-    └── AI_log.md                D6  our AI log
+    ├── D1_requirements.md       D1  users, data, the 8 questions, numbers, business rules
+    ├── D2_schema_notes.md       D2  normal form, deliberate denormalisation, decisions
+    ├── schema.dbml              D2  DBML source for dbdiagram.io
+    ├── schema_diagram.png       D2  picture of the tables and relations
+    ├── D5_ADR.md                D5  ADR-1 (double booking) and ADR-2 (Postgres only)
+    ├── AI_log.md                D6  our AI log
+    └── NomadStay_defence_slides.pdf   D7  slides for the defence
 ```
-
-Not in this repository:
-- **D1 requirements, D2 notes and DBML, D5 ADRs:** in the Google Doc "NomadStay" (ask the team for the link).
-- **D7 slides:** made in claude.ai. Export to PDF and put the file in `docs/` when it is final.
 
 ## Reading order
 
-1. The Google Doc: requirements (D1), schema notes (D2), the two ADRs (D5).
+1. `docs/`: requirements (D1), schema notes and diagram (D2), the two ADRs (D5).
 2. `sql/schema.sql`: the tables. Look for `EXCLUDE USING gist` in `booking`.
 3. `sql/queries.sql` and `results/queries_output.txt`: the 8 answers and their checks.
 4. `tests/concurrency_test.sh` and `results/concurrency_test_output.txt`: the proof for the critical write.
@@ -105,8 +107,10 @@ No generator? Load the CSV files instead of `sql/seed.sql`: see `data/README.md`
 
 ## Notes for the team
 
-- Seed has 1,960 beds (8 dorms x 12 beds + 2 private rooms x 1 bed per hostel). The docs say 2,400. [TO CONFIRM] which one we keep.
+- Beds: we keep 1,960 (8 dorms x 12 beds + 2 private rooms x 1 bed row per hostel = 98 per hostel). Our first plan said 2,400 (20 x 10 x 12), which assumed 12 beds in every room. A private room is sold as a whole, so it is one bed row.
 - Prices, channel mix, cancel rates and exchange rates in the seed are internal assumptions, not real data.
 - `amount_hostel` is not exactly `price_paid` (rounding to cents in the paid currency, about 0.01%), so the check uses 0.1%.
-- EXPLAIN results are modest at this size (Q1 11.8 ms to 5.0 ms, Q3 for one month 20.9 ms to 15.8 ms). Both are far below the limits (200 ms and 5 s).
-- `docs/AI_log.md`: Entries 2 to 6 come from one Claude Code session. The team should add its own entries (ADR-001, ADR-002, the payment design) and check the `[TEAM TO CONFIRM]` note in Entry 1.
+- EXPLAIN results are modest at this size (Q1 11.6 ms to 5.0 ms, Q3 for one month 20.7 ms to 15.9 ms). Both are far below the limits (200 ms and 5 s).
+- `docs/AI_log.md`: Entry 1 is from the class AI pair block. Entries 2 to 6 come from one Claude Code session.
+- `queries.sql` prints all 16 free beds for Q1 and all 240 rows for Q2. Q5 prints the first 10 of 11,510 guests; its two checks count all of them.
+- `tests/concurrency_test.sh` may need `chmod +x` after a download. Or run it with `bash tests/concurrency_test.sh`.
