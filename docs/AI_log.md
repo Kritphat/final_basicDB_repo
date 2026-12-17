@@ -63,7 +63,7 @@ ALTER TABLE booking ADD COLUMN currency_code char(3) NOT NULL
 **Prompt:**
 > Yes, do seed.sql, queries.sql and the concurrency test first.
 
-**What was wrong:** two of our own rules do not fit together. The size says 12 beds in every room. But our design says a private room has **one** bed row for the whole room. The AI wrote the seed with 8 dorms (12 beds each) and 2 private rooms (1 bed row each) per hostel. That is 98 beds per hostel and **1,960 beds**, not 2,400. The AI marked this with `[TO CONFIRM]` in `seed.sql` instead of hiding it. The mistake is in our assumptions, not in the code.
+**What was wrong:** two of our own rules do not fit together. The size says 12 beds in every room. But our design says a private room has **one** bed row for the whole room. The AI wrote the seed with 8 dorms (12 beds each) and 2 private rooms (1 bed row each) per hostel. That is 98 beds per hostel and **1,960 beds**, not 2,400. The AI flagged this in a comment in `seed.sql` instead of hiding it. The mistake is in our assumptions, not in the code.
 
 **How we checked it:** `SELECT count(*) FROM bed;` returns 1,960. The Q1 check also adds up: free beds + taken beds = 98 for hostel 1.
 
@@ -118,7 +118,3 @@ ALTER TABLE booking ADD COLUMN currency_code char(3) NOT NULL
 - `queries.sql` has data checks for a wrong hostel rate, a wrong paid rate and a wrong rate date. All return **0**.
 - The DBML typo and the ChatGPT comment were fixed in the Doc, and the Doc was read again afterwards to confirm.
 - Idea not done: a composite foreign key that includes `rate_to_usd` would also stop a wrong paid-currency rate. `hostel_rate_to_usd` would still need the seed and the check query.
-
----
-
-> To add by the team (real prompts only): how we chose the `EXCLUDE` constraint (ADR-001), the Postgres-only decision (ADR-002), and the payment currency design. Do not write entries for work that was not done.
