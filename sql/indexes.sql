@@ -19,7 +19,7 @@ CREATE INDEX IF NOT EXISTS booking_guest_id_idx   ON booking (guest_id);
 ANALYZE;
 
 -- Trade-off: every index costs disk and makes each insert a little slower.
--- At 600 bookings a day the cost is not noticeable. Sizes:
+-- At 490 bookings a day the cost is not noticeable. Sizes:
 SELECT indexrelid::regclass AS index_name,
        pg_size_pretty(pg_relation_size(indexrelid)) AS size
 FROM pg_index

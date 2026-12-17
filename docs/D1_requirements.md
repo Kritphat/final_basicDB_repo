@@ -41,17 +41,17 @@ NomadStay is a chain of 20 hostels in Thailand, Vietnam, Indonesia and Malaysia.
 These numbers are our team's assumptions, not measured business data.
 
 - **Size:** 20 hostels, 10 rooms per hostel: 8 dorms with 12 beds and 2 private rooms with 1 bed row each. That is 98 beds per hostel and **1,960 beds** in total. (Our first plan said 2,400 = 20 x 10 x 12. We changed it because a private room is sold as a whole, so it is one bed row.)
-- **Bookings:** about 600 new bookings per day across the chain, so about 219,000 per year.
+- **Bookings:** about 490 new bookings per day across the chain, so about 179,000 per year. This is an internal estimate: 1,960 beds x 75% occupied / 3 nights per stay = 490 a day (x 365 = 178,850 a year). The 75% and the 3 nights are our own assumptions, not measured data. Check against our seed data: it sells 369,799 of 715,400 possible nights (about 52%, from Q8) and Q4 gives 3.50 nights per stay, so the seed has about 118,500 bookings in one year. We plan higher than the seed on purpose, to stay on the safe side. (Our first plan had 2,400 beds and gave 600 a day. We changed it when the bed count changed to 1,960.)
 - **Reads:** about 5 availability searches per second at peak, and each answer must come back in under 200 ms.
-- **Writes:** about 600 new bookings per day, so 0.007 per second on average and about 0.02 per second in a busy 4-hour evening (we assume half of the day's bookings come in those 4 hours). We plan for a burst of 1 write per second (bookings, payments and cancellations together).
+- **Writes:** about 490 new bookings per day, so 0.006 per second on average (490 / 86,400) and about 0.02 per second in a busy 4-hour evening (we assume half of the day's bookings come in those 4 hours: 245 / 14,400). We plan for a burst of 1 write per second (bookings, payments and cancellations together).
 - **Reports (Q2 to Q8):** run a few times a day by managers. Up to 5 seconds is fine.
 - **Freshness:** availability must be live. Reports can be up to 1 hour old.
 - **Must never happen:** the same bed booked twice for overlapping nights. Two guests can try at the same moment and exactly one succeeds.
 - **Must never happen:** a payment saved without its currency.
 - **Dates:** check-out day is free, so one guest can leave on the 14th and another arrive on the 14th.
-- **Data size:** about 170 MB after one year (bookings 88 MB, payments 79 MB, other tables under 5 MB). This is a safe upper limit. On our seed data a booking row takes about 190 bytes and a payment row about 158 bytes with their indexes, so one year is about 42 MB and 31 MB.
-- **Downtime:** we accept 10 minutes. About 4 bookings are affected (600 per day / 24 hours / 6). Online guests phone the reception or message our Facebook page. Walk-in guests are written on paper and entered later, in time order.
-- **Backups (RPO):** we can lose about 5 minutes of data, which is about 2 bookings. Managed Postgres with point-in-time recovery (the target is not yet checked with a hosting provider).
+- **Data size:** about 140 MB after one year (bookings 72 MB, payments 64 MB, other tables under 5 MB). This is a safe upper limit: 179,000 bookings x 200 bytes x 2, and a payment for 90% of the bookings. On our seed data a booking row takes about 190 bytes and a payment row about 158 bytes with their indexes, so one year is about 34 MB and 25 MB.
+- **Downtime:** we accept 10 minutes. About 3 bookings are affected (490 per day / 24 hours / 6 = 3.4). Online guests phone the reception or message our Facebook page. Walk-in guests are written on paper and entered later, in time order.
+- **Backups (RPO):** we can lose about 5 minutes of data, which is about 2 bookings (490 / 1,440 minutes = 0.34 a minute, x 5 = 1.7). Managed Postgres with point-in-time recovery (the target is not yet checked with a hosting provider).
 
 ## Business rules (always true)
 
