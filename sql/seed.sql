@@ -51,9 +51,9 @@ ORDER BY c.country_id, v.city;
 -- 4. Rooms and beds -----------------------------------------------------------
 -- 10 rooms per hostel: rooms R01 to R08 are dorms with 12 beds,
 -- R09 and R10 are private rooms with ONE bed row that stands for the whole room.
--- This gives 98 beds per hostel and 1,960 in total. [TO CONFIRM] The team
--- number is 2,400 beds (20 x 10 x 12), which only works if private rooms also
--- have 12 beds.
+-- This gives 98 beds per hostel and 1,960 in total. The team decided to keep
+-- 1,960 (a private room is sold as a whole, so it is ONE bed row). The first plan
+-- of 2,400 beds (20 x 10 x 12) assumed 12 beds in every room.
 INSERT INTO room (hostel_id, room_number, room_type)
 SELECT h.hostel_id,
        'R' || lpad(n::text, 2, '0'),

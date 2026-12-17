@@ -8,7 +8,7 @@
 --   * A private room has one bed row for the whole room, so occupancy counts bed rows.
 
 \echo
-\echo '=== Q1. Free beds in hostel 1 for 10 to 14 July 2026 (nights 10, 11, 12, 13) ==='
+\echo '=== Q1. Free beds in hostel 1 for 10 to 14 July 2026 (nights 10, 11, 12, 13), all of them ==='
 -- A bed is free if it has no confirmed booking whose stay overlaps the range.
 -- && is the same overlap test that the EXCLUDE constraint uses.
 SELECT r.room_number, r.room_type, b.label, b.bed_id
@@ -20,8 +20,7 @@ WHERE r.hostel_id = 1
                   WHERE k.bed_id = b.bed_id
                     AND k.status <> 'cancelled'
                     AND k.stay && daterange('2026-07-10', '2026-07-14'))
-ORDER BY r.room_number, b.label
-LIMIT 15;
+ORDER BY r.room_number, b.label;
 
 \echo '--- Q1 check: free + taken = all beds of the hostel (second query: generate the nights) ---'
 WITH beds AS (
@@ -47,7 +46,7 @@ WHERE r.hostel_id = 1
                     AND k.stay && daterange('2026-07-10', '2026-07-14'));
 
 \echo
-\echo '=== Q2. Occupancy rate per hostel per month (2026), first 6 rows ==='
+\echo '=== Q2. Occupancy rate per hostel per month (2026), all hostels and months ==='
 -- occupancy = nights sold / (beds x days in month). The nights of a stay inside
 -- a month = length of the overlap (the * operator gives the intersection of two ranges).
 WITH months AS (
@@ -75,8 +74,7 @@ FROM sold s
 JOIN hostel h ON h.hostel_id = s.hostel_id
 JOIN bed_count bc ON bc.hostel_id = s.hostel_id
 JOIN months m ON m.month_start = s.month_start
-ORDER BY h.hostel_id, s.month_start
-LIMIT 6;
+ORDER BY h.hostel_id, s.month_start;
 
 \echo '--- Q2 check: hostel 1, March 2026, counted night by night (second query) ---'
 SELECT count(*) AS nights_sold_check,
@@ -130,7 +128,8 @@ CROSS JOIN LATERAL generate_series(lower(k.stay), upper(k.stay) - 1, interval '1
 WHERE k.status = 'confirmed';
 
 \echo
-\echo '=== Q5. Guests who stayed in 3 or more countries (confirmed bookings) ==='
+\echo '=== Q5. Guests who stayed in 3 or more countries (confirmed bookings), first 10 of the list ==='
+-- The full list has 11,510 guests, so only 10 are printed. The two checks below count all of them.
 SELECT g.guest_id, g.full_name, count(DISTINCT h.country_id) AS countries
 FROM booking k
 JOIN guest g ON g.guest_id = k.guest_id

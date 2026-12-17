@@ -19,7 +19,7 @@ In each entry, "we" means our decision or review, and "the AI" means what the AI
 
 ### **Entry 1. Migration: add `currency_code` to `booking` (AI pair block)**
 
-> **Update (17 Dec):** in our final design `booking` has **no** currency column. A booking's currency is the currency of its hostel's country (stored once, in `country`). Entry 1 is from an earlier idea, and `schema.sql` does not contain `booking.currency_code`. We keep the entry because the lesson about migrations is still true. The "2,000 beds" below is the number we used at that time. [TEAM TO CONFIRM that this wording is right.]
+> **Update (17 Dec):** in our final design `booking` has **no** currency column. A booking's currency is the currency of its hostel's country (stored once, in `country`). Entry 1 is from an earlier idea, and `schema.sql` does not contain `booking.currency_code`. We keep the entry because the lesson about migrations is still true. The "2,000 beds" below is the number we used at that time.
 
 **Context:** `booking` has about 1,000,000 rows. We want each booking to store its own currency (THB, VND, IDR or MYR) so that `price_paid` is self-describing.
 
@@ -67,7 +67,7 @@ ALTER TABLE booking ADD COLUMN currency_code char(3) NOT NULL
 
 **How we checked it:** `SELECT count(*) FROM bed;` returns 1,960. The Q1 check also adds up: free beds + taken beds = 98 for hostel 1.
 
-**Decision: open.** We must choose: change "2,400" in the documents, or change how private rooms are counted. Until then the seed and the documents disagree.
+**Decision (17 Dec):** we keep 1,960 beds and changed "2,400" in the documents (D1, ADR-2, the seed comment and the README). The seed and the documents now agree.
 
 ### **Entry 3. A check query that was wrong, not the data (payment amount)**
 
