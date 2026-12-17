@@ -1,4 +1,5 @@
 # NomadStay: Basic Database final project (Case 5)
+Team: Arm & North
 
 A chain of 20 hostels in Thailand, Vietnam, Indonesia and Malaysia. Guests book a bed for a range of nights and pay in four currencies.
 **Critical write:** no bed is ever booked twice for overlapping nights (a `daterange` column and an `EXCLUDE` constraint).
