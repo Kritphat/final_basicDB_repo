@@ -1,6 +1,16 @@
 # D2 Schema notes: NomadStay
 
-Files: `sql/schema.sql` (runs on an empty Postgres database, tested on Postgres 16 and 17), `docs/schema.dbml` (the DBML source for dbdiagram.io), `docs/schema_diagram.png` (picture of the same tables: drawn with Graphviz from the schema, and the DBML renders the same tables in dbdiagram.io).
+Files: `sql/schema.sql` (runs on an empty Postgres database, tested on Postgres 16 and 17), `docs/schema.dbml` (the DBML source for dbdiagram.io), `docs/schema_diagram.png` (the picture exported from dbdiagram.io) and `docs/schema_diagram_overview.png` (a simpler picture that also shows the EXCLUDE rule). Both pictures are explained below.
+
+## Diagrams
+
+**1. The dbdiagram.io picture (`docs/schema_diagram.png`).** Exported from dbdiagram.io with the DBML in `docs/schema.dbml`. It shows all 10 tables with their columns and types, the primary keys (key icon), the foreign keys (link icon) and NOT NULL (NN). Each line joins a foreign key to the table it refers to. Read it from the left: `country`, `hostel`, `room`, `bed`, `booking`. `payment` points to `booking` and, with `(currency_code, rate_date)`, to `exchange_rate`.
+
+![dbdiagram.io picture of the 10 NomadStay tables](schema_diagram.png)
+
+**2. The overview picture (`docs/schema_diagram_overview.png`).** The same 10 tables in a shape that is easier to read: the place tables on top, `booking` in the centre (green) and `payment` below it. Each line joins one parent (the bar) to many children (the crow's foot). The box inside `booking` is the EXCLUDE rule that stops double bookings. dbdiagram.io does not draw it, so it is only here. We use this picture in the slides.
+
+![Overview of the 10 NomadStay tables, with the EXCLUDE rule in booking](schema_diagram_overview.png)
 
 ## Normal form
 

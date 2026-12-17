@@ -34,7 +34,8 @@ final_basicDB_repo/
     ├── D1_requirements.md       D1  users, data, the 8 questions, numbers, business rules
     ├── D2_schema_notes.md       D2  normal form, deliberate denormalisation, decisions
     ├── schema.dbml              D2  DBML source for dbdiagram.io
-    ├── schema_diagram.png       D2  picture of the tables and relations
+    ├── schema_diagram.png       D2  dbdiagram.io picture of the tables and relations (made from schema.dbml)
+    ├── schema_diagram_overview.png  D2  simpler picture: booking in the centre and the EXCLUDE rule
     ├── D5_ADR.md                D5  ADR-1 (double booking) and ADR-2 (Postgres only)
     ├── AI_log.md                D6  our AI log
     └── NomadStay_defence_slides.pdf   D7  slides for the defence
