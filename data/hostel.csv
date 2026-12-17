@@ -1,0 +1,21 @@
+hostel_id,name,city,country_id
+1,NomadStay Bangkok,Bangkok,1
+2,NomadStay Chiang Mai,Chiang Mai,1
+3,NomadStay Krabi,Krabi,1
+4,NomadStay Pattaya,Pattaya,1
+5,NomadStay Phuket,Phuket,1
+6,NomadStay Da Nang,Da Nang,2
+7,NomadStay Hanoi,Hanoi,2
+8,NomadStay Ho Chi Minh City,Ho Chi Minh City,2
+9,NomadStay Hoi An,Hoi An,2
+10,NomadStay Hue,Hue,2
+11,NomadStay Bandung,Bandung,3
+12,NomadStay Jakarta,Jakarta,3
+13,NomadStay Lombok,Lombok,3
+14,NomadStay Ubud,Ubud,3
+15,NomadStay Yogyakarta,Yogyakarta,3
+16,NomadStay Kota Kinabalu,Kota Kinabalu,4
+17,NomadStay Kuala Lumpur,Kuala Lumpur,4
+18,NomadStay Langkawi,Langkawi,4
+19,NomadStay Malacca,Malacca,4
+20,NomadStay Penang,Penang,4
